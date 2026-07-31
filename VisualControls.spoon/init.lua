@@ -68,7 +68,7 @@ end
 -- State
 obj.canvas = nil
 obj.isShowing = false
-obj.nsValue = 0 -- Default neutral (0 on right to 50 warmth cap on left)
+obj.nsValue = 0 -- Default neutral (0 on right to 100 warmth on left)
 obj.brightnessValue = 100 -- Default
 obj.isDragging = false
 obj.activeSlider = nil
@@ -78,6 +78,16 @@ local function run(cmd, callback)
     hs.task.new("/bin/bash", function(exitCode, stdOut, stdErr)
         if callback then callback(stdOut) end
     end, {"-c", cmd}):start()
+end
+
+local function setNightShiftTemp(val)
+    val = math.max(0, math.min(100, math.floor(val + 0.5)))
+    obj.nsValue = val
+    if val == 0 then
+        run(obj.nightlightPath .. " temp 0")
+    else
+        run(obj.nightlightPath .. " on && " .. obj.nightlightPath .. " temp " .. val)
+    end
 end
 
 local function getSystemBrightness()
@@ -229,9 +239,8 @@ function obj:init()
             local y3 = self:getTrackY(3)
 
             if y >= y1 - 10 and y <= y1 + self.sliderH + 10 then
-                -- Left (p=0) -> Most Warm (50), Right (p=1) -> Neutral (0)
-                self.nsValue = (1.0 - p) * 50
-                run(self.nightlightPath .. " temp " .. math.floor(self.nsValue))
+                -- Left (p=0) -> Most Warm (100), Right (p=1) -> Neutral (0)
+                setNightShiftTemp((1.0 - p) * 100)
                 self:draw()
                 self:startDrag("ns")
             elseif y >= y2 - 10 and y <= y2 + self.sliderH + 10 then
@@ -263,7 +272,7 @@ function obj:syncWithSystem()
     run(self.nightlightPath .. " temp", function(out)
         local val = tonumber(out)
         if val then
-            self.nsValue = math.min(50, val)
+            self.nsValue = math.min(100, math.max(0, val))
             if self.isShowing then self:draw() end
         end
     end)
@@ -285,8 +294,7 @@ function obj:startDrag(slider)
         local p = math.max(0, math.min(1, (localX - self.padding) / tw))
         
         if self.activeSlider == "ns" then
-            self.nsValue = (1.0 - p) * 50
-            run(self.nightlightPath .. " temp " .. math.floor(self.nsValue))
+            setNightShiftTemp((1.0 - p) * 100)
         elseif self.activeSlider == "fi" then
             _G.previousIntensity = 1.0 - p
             run(self.filterBin .. " " .. string.format("%.2f", _G.previousIntensity))
@@ -311,8 +319,8 @@ end
 function obj:draw()
     local tw = self.panelWidth - (self.padding * 2)
     
-    -- Night Shift: Left (thumbP=0) = Most Warm 50° (fillP=1.0), Right (thumbP=1) = Neutral 0° (fillP=0.0)
-    local nsRatio = math.max(0, math.min(1, (tonumber(self.nsValue) or 0) / 50))
+    -- Night Shift: Left (thumbP=0) = Most Warm 100 (fillP=1.0), Right (thumbP=1) = Neutral 0 (fillP=0.0)
+    local nsRatio = math.max(0, math.min(1, (tonumber(self.nsValue) or 0) / 100))
     local nsThumbP = 1.0 - nsRatio
     local nsFillP  = nsRatio
 
