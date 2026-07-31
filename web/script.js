@@ -6,6 +6,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const logOutput = document.getElementById('logOutput');
   const toast = document.getElementById('toast');
 
+  // Display Overlay Layers
+  const wallpaperBg = document.getElementById('wallpaperBg');
+  const nightshiftOverlay = document.getElementById('nightshiftOverlay');
+  const filterOverlay = document.getElementById('filterOverlay');
+
   // Sliders & Inputs
   const nsInput = document.getElementById('nsInput');
   const nsFill = document.getElementById('nsFill');
@@ -50,18 +55,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 3. Slider logic matching Hammerspoon canvas rules
-  // Night Shift: Right (val=0) -> neutral 0%, Left (val=50) -> warmest cap 50%
+  // 3. Slider logic synced with Hammerspoon canvas rules & live wallpaper color overlays
+  // Range thumb position p: 0.0 (far left) to 1.0 (far right)
+  
+  // Night Shift: Right (p=1.0) = neutral 0%, Left (p=0.0) = warmest 50°
   function updateNightShift() {
     const val = parseInt(nsInput.value, 10);
-    // Percentage warmth: 0 to 50 mapped to 0% - 100% warmth
-    const warmthPercent = Math.round((val / 50) * 100);
-    // Fill ratio: in Lua: p = 1.0 - (nsValue / 50)
-    const p = 1.0 - (val / 50);
-    nsFill.style.width = `${p * 100}%`;
-    nsValueText.textContent = val === 0 ? '0% (Neutral)' : `${val}° Warm (${warmthPercent}%)`;
+    const p = val / 100;
     
-    // Tint icon
+    // Fill track width moves with range thumb
+    nsFill.style.width = `${p * 100}%`;
+    
+    // Night Shift temp value (0 at right, 50 at left)
+    const nsValue = Math.round((1.0 - p) * 50);
+    const warmthPercent = Math.round((1.0 - p) * 100);
+    
+    nsValueText.textContent = nsValue === 0 ? '0% (Neutral)' : `${nsValue}° Warm (${warmthPercent}%)`;
+    
+    // Live visual color shift on wallpaper preview
+    if (nightshiftOverlay) {
+      nightshiftOverlay.style.opacity = (1.0 - p) * 0.65;
+    }
+
+    // Adaptive icon tinting
     if (p > 0.12) {
       nsIcon.classList.add('dark-tint');
       nsIcon.classList.remove('light-tint');
@@ -71,13 +87,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Filter Intensity: Right (val=0) -> 0% filter, Left (val=100) -> 100% filter
+  // Filter Intensity: Right (p=1.0) = 0% filter, Left (p=0.0) = 100% filter
   function updateFilterIntensity() {
     const val = parseInt(fiInput.value, 10);
-    // In Lua: _G.previousIntensity = 1.0 - p. Left (val=100) -> 1.0 filter. Right (val=0) -> 0.0 filter.
-    const p = 1.0 - (val / 100);
+    const p = val / 100;
+    
     fiFill.style.width = `${p * 100}%`;
-    fiValueText.textContent = `${val}%`;
+    
+    const filterPercent = Math.round((1.0 - p) * 100);
+    fiValueText.textContent = `${filterPercent}%`;
+
+    // Live visual dark filter overlay on wallpaper preview
+    if (filterOverlay) {
+      filterOverlay.style.opacity = (1.0 - p) * 0.85;
+    }
 
     if (p > 0.12) {
       fiIcon.classList.add('dark-tint');
@@ -88,12 +111,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Brightness: Right (val=100) -> 100%, Left (val=0) -> 0%
+  // Brightness: Right (p=1.0) = 100% brightness, Left (p=0.0) = 0% brightness
   function updateBrightness() {
     const val = parseInt(brInput.value, 10);
     const p = val / 100;
+    
     brFill.style.width = `${p * 100}%`;
-    brValueText.textContent = `${val}%`;
+    const brightPercent = Math.round(p * 100);
+    brValueText.textContent = `${brightPercent}%`;
+
+    // Live display brightness dimming on wallpaper preview
+    if (wallpaperBg) {
+      const brightFactor = Math.max(0.15, p);
+      wallpaperBg.style.filter = `brightness(${brightFactor})`;
+    }
 
     if (p > 0.12) {
       brIcon.classList.add('dark-tint');
@@ -108,14 +139,17 @@ document.addEventListener('DOMContentLoaded', () => {
   if (nsInput) {
     nsInput.addEventListener('input', () => {
       updateNightShift();
-      logEvent(`hs.task nightlight temp ${nsInput.value}`);
+      const p = nsInput.value / 100;
+      const nsVal = Math.round((1.0 - p) * 50);
+      logEvent(`hs.task nightlight temp ${nsVal}`);
     });
   }
 
   if (fiInput) {
     fiInput.addEventListener('input', () => {
       updateFilterIntensity();
-      const intensity = (fiInput.value / 100).toFixed(2);
+      const p = fiInput.value / 100;
+      const intensity = (1.0 - p).toFixed(2);
       logEvent(`hs.task filter-control ${intensity}`);
     });
   }
@@ -127,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Initialize Slider Views
+  // Initialize Slider Views & Overlays
   updateNightShift();
   updateFilterIntensity();
   updateBrightness();
