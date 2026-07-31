@@ -23,7 +23,7 @@
 
 ## 📋 Prerequisites
 
-Before installing `VisualControls.spoon`, ensure you have installed the following required dependencies:
+Before installing `VisualControls.spoon`, ensure you have installed:
 
 1. **[Hammerspoon](https://www.hammerspoon.org/)**
    ```bash
@@ -33,12 +33,8 @@ Before installing `VisualControls.spoon`, ensure you have installed the followin
    ```bash
    brew install nightlight
    ```
-3. **`filter-control` binary** (placed at `~/.local/bin/filter-control` for custom display filtering)
-   ```bash
-   mkdir -p ~/.local/bin
-   # Ensure filter-control is executable and on your PATH
-   chmod +x ~/.local/bin/filter-control
-   ```
+
+> 💡 **Note**: The `filter-control` display binary is bundled directly inside the Spoon package (`bin/filter-control`), so no manual binary downloads or external permission setups are required!
 
 ---
 

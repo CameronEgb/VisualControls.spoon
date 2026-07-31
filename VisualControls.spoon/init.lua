@@ -47,8 +47,23 @@ obj.colors = {
     labelColor  = {white = 1, alpha = 0.9}
 }
 
-obj.filterBin = os.getenv("HOME") .. "/.local/bin/filter-control"
-obj.nightlightPath = "/opt/homebrew/bin/nightlight"
+-- Auto-detect Spoon path and bundled filter-control binary
+local spoonScriptPath = debug.getinfo(1, "S").source:sub(2):match("(.*[/\\])") or ""
+local bundledFilterPath = spoonScriptPath .. "bin/filter-control"
+
+if hs.fs.attributes(bundledFilterPath) then
+    obj.filterBin = bundledFilterPath
+else
+    obj.filterBin = os.getenv("HOME") .. "/.local/bin/filter-control"
+end
+
+if hs.fs.attributes("/opt/homebrew/bin/nightlight") then
+    obj.nightlightPath = "/opt/homebrew/bin/nightlight"
+elseif hs.fs.attributes("/usr/local/bin/nightlight") then
+    obj.nightlightPath = "/usr/local/bin/nightlight"
+else
+    obj.nightlightPath = "nightlight"
+end
 
 -- State
 obj.canvas = nil
