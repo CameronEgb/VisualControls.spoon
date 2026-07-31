@@ -186,6 +186,23 @@ function obj:setupWindowSwitcher()
 end
 
 function obj:init()
+    if self.menubar then
+        pcall(function() self.menubar:delete() end)
+        self.menubar = nil
+    end
+    if self.canvas then
+        pcall(function() self.canvas:delete() end)
+        self.canvas = nil
+    end
+    if self.dismissTimer then
+        pcall(function() self.dismissTimer:stop() end)
+        self.dismissTimer = nil
+    end
+    if self.dragTap then
+        pcall(function() self.dragTap:stop() end)
+        self.dragTap = nil
+    end
+
     self.menubar = hs.menubar.new()
     local icon = self:createLightbulbIcon()
     if icon then
@@ -212,19 +229,19 @@ function obj:init()
             local y3 = self:getTrackY(3)
 
             if y >= y1 - 10 and y <= y1 + self.sliderH + 10 then
-                -- Right (p=1) -> neutral (0), Left (p=0) -> warmest capped (50)
+                -- Left (p=0) -> Most Warm (50), Right (p=1) -> Neutral (0)
                 self.nsValue = (1.0 - p) * 50
                 run(self.nightlightPath .. " temp " .. math.floor(self.nsValue))
                 self:draw()
                 self:startDrag("ns")
             elseif y >= y2 - 10 and y <= y2 + self.sliderH + 10 then
-                -- Right (p=1) -> 0.0 filter, Left (p=0) -> 1.0 filter
+                -- Left (p=0) -> 1.0 Filter, Right (p=1) -> 0.0 Filter
                 _G.previousIntensity = 1.0 - p
                 run(self.filterBin .. " " .. string.format("%.2f", _G.previousIntensity))
                 self:draw()
                 self:startDrag("fi")
             elseif y >= y3 - 10 and y <= y3 + self.sliderH + 10 then
-                -- Right (p=1) -> 100% brightness, Left (p=0) -> 0% brightness
+                -- Left (p=0) -> 0% Brightness, Right (p=1) -> 100% Brightness
                 self.brightnessValue = p * 100
                 setSystemBrightness(self.brightnessValue, true)
                 self:draw()
@@ -293,10 +310,21 @@ end
 
 function obj:draw()
     local tw = self.panelWidth - (self.padding * 2)
-    -- Night Shift: Left (0.0) = Most Warm 50°, Right (1.0) = Neutral 0°
-    local nsP = math.max(0, math.min(1, 1.0 - ((tonumber(self.nsValue) or 0) / 50)))
-    local fiP = math.max(0, math.min(1, 1.0 - (tonumber(_G.previousIntensity) or 0.0)))
-    local brP = math.max(0, math.min(1, (tonumber(self.brightnessValue) or 100) / 100))
+    
+    -- Night Shift: Left (thumbP=0) = Most Warm 50° (fillP=1.0), Right (thumbP=1) = Neutral 0° (fillP=0.0)
+    local nsRatio = math.max(0, math.min(1, (tonumber(self.nsValue) or 0) / 50))
+    local nsThumbP = 1.0 - nsRatio
+    local nsFillP  = nsRatio
+
+    -- Filter Intensity: Left (thumbP=0) = 1.0 Filter (fillP=1.0), Right (thumbP=1) = 0.0 Filter (fillP=0.0)
+    local fiRatio = math.max(0, math.min(1, tonumber(_G.previousIntensity) or 0.0))
+    local fiThumbP = 1.0 - fiRatio
+    local fiFillP  = fiRatio
+
+    -- Brightness: Left (thumbP=0) = 0% Brightness (fillP=0.0), Right (thumbP=1) = 100% Brightness (fillP=1.0)
+    local brRatio = math.max(0, math.min(1, (tonumber(self.brightnessValue) or 100) / 100))
+    local brThumbP = brRatio
+    local brFillP  = brRatio
     
     local trackR = self.sliderH / 2
     local thumbR = self.thumbS / 2
@@ -333,7 +361,7 @@ function obj:draw()
     }
     
     local elemIdx = 3
-    local function addSlider(labelText, iconType, p, i)
+    local function addSlider(labelText, iconType, fillP, thumbP, i)
         local trackY = self:getTrackY(i)
 
         -- Plain Text Label above track
@@ -358,7 +386,7 @@ function obj:draw()
         elemIdx = elemIdx + 1
 
         -- Track Fill (White, 20px height)
-        local fillW = (p > 0) and math.max(self.sliderH, p * tw) or 0
+        local fillW = (fillP > 0) and math.max(self.sliderH, fillP * tw) or 0
         elements[elemIdx] = {
             type = "rectangle",
             action = "fill",
@@ -369,7 +397,7 @@ function obj:draw()
         elemIdx = elemIdx + 1
 
         -- Inset Vector Icon inside track (left side)
-        local iconColor = (p > 0.12) and {black = 0.45, alpha = 0.9} or {white = 0.55, alpha = 0.9}
+        local iconColor = (fillP > 0.12) and {black = 0.45, alpha = 0.9} or {white = 0.55, alpha = 0.9}
         local iconX = self.padding + 13
         local iconY = trackY + (self.sliderH / 2)
 
@@ -383,7 +411,7 @@ function obj:draw()
                 radius = 4.0
             }
             elemIdx = elemIdx + 1
-            local bgCutout = (p > 0.12) and obj.colors.trackFill or obj.colors.trackBG
+            local bgCutout = (fillP > 0.12) and obj.colors.trackFill or obj.colors.trackBG
             elements[elemIdx] = {
                 type = "circle",
                 action = "fill",
@@ -438,7 +466,7 @@ function obj:draw()
         end
 
         -- Thumb (20px diameter, flush top/bottom with track)
-        local thumbX = self.padding + (p * usableW)
+        local thumbX = self.padding + (thumbP * usableW)
         local thumbY = trackY
         elements[elemIdx] = {
             type = "rectangle",
@@ -451,9 +479,9 @@ function obj:draw()
         elemIdx = elemIdx + 1
     end
 
-    addSlider("Night Shift", "moon", nsP, 1)
-    addSlider("Filter Intensity", "eye", fiP, 2)
-    addSlider("Brightness", "sun", brP, 3)
+    addSlider("Night Shift", "moon", nsFillP, nsThumbP, 1)
+    addSlider("Filter Intensity", "eye", fiFillP, fiThumbP, 2)
+    addSlider("Brightness", "sun", brFillP, brThumbP, 3)
 
     for i, el in ipairs(elements) do self.canvas[i] = el end
 end
