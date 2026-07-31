@@ -13,7 +13,7 @@
 - **💡 Vector Menu Bar Silhouette**: High-DPI lightbulb icon drawn dynamically using `hs.canvas` and registered as a template image for native macOS dark/light menu bar tinting.
 - **🎨 2-Tier Dark Glass Aesthetics**: Double-background panel architecture featuring blurred backdrops, crisp 1.25px borders, and soft outer drop shadows matching macOS Control Center UI design.
 - **🎛️ 3 Smooth Precision Sliders**:
-  - **🌙 Night Shift**: Fine-tune warmth (Neutral `0%` on right to Warmest `50%` cap on left).
+  - **🌙 Temperature**: Fine-tune color temperature (Warmest `100°` on left to Neutral `0°` on right).
   - **👁️ Color**: Adjust custom display filter opacity (`0%` on right to `100%` on left).
   - **☀️ Display Brightness**: Smooth system display brightness adjustment (`100%` on right to `0%` on left).
 - **🔍 In-Track Vector Icons**: Adaptive monochrome in-track icons (crescent moon, eye, sun) with dynamic contrast tinting based on slider fill position.

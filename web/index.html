@@ -113,11 +113,11 @@
           <!-- Popover 2-Tier Card Replica -->
           <div class="popover-panel open" id="popoverPanel">
             <div class="inner-card">
-              <!-- Slider 1: Night Shift -->
+              <!-- Slider 1: Temperature -->
               <div class="slider-group">
                 <div class="slider-header">
-                  <span class="slider-label">Night Shift</span>
-                  <span class="slider-value" id="nsValueText">0% (Neutral)</span>
+                  <span class="slider-label">Temperature</span>
+                  <span class="slider-value" id="nsValueText">Neutral</span>
                 </div>
                 <div class="track-container" id="nsTrack">
                   <div class="track-bg"></div>
@@ -127,8 +127,8 @@
                       <path d="M12.5 10A5.5 5.5 0 016 3.5a5.5 5.5 0 106.5 6.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
                     </svg>
                   </div>
-                  <!-- Standard slider: 100 on right = Neutral, 0 on left = 50 Warmest -->
-                  <input type="range" min="0" max="100" value="100" step="1" class="slider-input" id="nsInput" aria-label="Night Shift warmth level">
+                  <!-- Standard slider: 0 on left = Warmest (100°), 100 on right = Neutral (0°) -->
+                  <input type="range" min="0" max="100" value="100" step="1" class="slider-input" id="nsInput" aria-label="Temperature level">
                 </div>
               </div>
 

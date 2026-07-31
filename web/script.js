@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 3. Slider logic synced with Hammerspoon canvas rules & live wallpaper color overlays
   // Range thumb position p: 0.0 (far left) to 1.0 (far right)
   
-  // Night Shift: Right (p=1.0) = neutral 0%, Left (p=0.0) = warmest 50°
+  // Temperature: Left (p=0.0) = Warmest (100°), Right (p=1.0) = Neutral (0°)
   function updateNightShift() {
     const val = parseInt(nsInput.value, 10);
     const p = val / 100;
@@ -66,12 +66,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Fill track width moves with range thumb
     nsFill.style.width = `${p * 100}%`;
     
-    // Night Shift temp value (0 at right, 50 at left)
-    const nsValue = Math.round((1.0 - p) * 50);
-    if (nsValue === 0) {
-      nsValueText.textContent = 'Neutral (0°)';
-    } else if (nsValue === 50) {
-      nsValueText.textContent = 'Most Warm (50°)';
+    // Temperature value (100 at left, 0 at right)
+    const nsValue = Math.round((1.0 - p) * 100);
+    if (nsValue <= 2) {
+      nsValueText.textContent = 'Neutral';
+    } else if (nsValue >= 98) {
+      nsValueText.textContent = 'Warmest (100°)';
     } else {
       nsValueText.textContent = `${nsValue}° Warm`;
     }

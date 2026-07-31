@@ -493,7 +493,7 @@ function obj:draw()
         elemIdx = elemIdx + 1
     end
 
-    addSlider("Night Shift", "moon", nsP, 1)
+    addSlider("Temperature", "moon", nsP, 1)
     addSlider("Color", "eye", fiP, 2)
     addSlider("Brightness", "sun", brP, 3)
 
