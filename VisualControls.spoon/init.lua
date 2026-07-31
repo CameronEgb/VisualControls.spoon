@@ -81,16 +81,36 @@ local function run(cmd, callback)
     end, {"-c", cmd}):start()
 end
 
-local function setNightShiftTemp(val)
+local lastNSTime = 0
+local function setNightShiftTemp(val, force)
     val = math.max(0, math.min(100, math.floor(val + 0.5)))
     obj.nsValue = val
+
+    local now = hs.timer.absoluteTime()
+    if not force and (now - lastNSTime) / 1e6 < 60 then
+        return
+    end
+    lastNSTime = now
+
     if val <= 2 then
-        -- Neutral: turn Night Shift OFF for normal screen color
         run(obj.nightlightPath .. " off")
     else
-        -- Warmth: turn Night Shift ON and set temperature preference (1-100)
         run(obj.nightlightPath .. " on && " .. obj.nightlightPath .. " temp " .. val)
     end
+end
+
+local lastFITime = 0
+local function setFilterIntensity(val, force)
+    val = math.max(0, math.min(1, val))
+    _G.previousIntensity = val
+
+    local now = hs.timer.absoluteTime()
+    if not force and (now - lastFITime) / 1e6 < 40 then
+        return
+    end
+    lastFITime = now
+
+    run(obj.filterBin .. " " .. string.format("%.2f", val))
 end
 
 local function getSystemBrightness()
@@ -246,20 +266,18 @@ function obj:init()
             local y3 = self:getTrackY(3)
 
             if y >= y1 - 10 and y <= y1 + self.sliderH + 10 then
-                -- Left (p=0) -> Most Warm (100), Right (p=1) -> Neutral (nightlight off)
-                setNightShiftTemp((1.0 - p) * 100)
+                -- Left (p=0) -> Warmest (100), Right (p=1) -> Neutral (0)
+                setNightShiftTemp((1.0 - p) * 100, true)
                 self:draw()
                 self:startDrag("ns")
             elseif y >= y2 - 10 and y <= y2 + self.sliderH + 10 then
                 -- Left (p=0) -> 1.0 Filter, Right (p=1) -> 0.0 Filter
-                _G.previousIntensity = 1.0 - p
-                run(self.filterBin .. " " .. string.format("%.2f", _G.previousIntensity))
+                setFilterIntensity(1.0 - p, true)
                 self:draw()
                 self:startDrag("fi")
             elseif y >= y3 - 10 and y <= y3 + self.sliderH + 10 then
                 -- Left (p=0) -> 0% Brightness, Right (p=1) -> 100% Brightness
-                self.brightnessValue = p * 100
-                setSystemBrightness(self.brightnessValue, true)
+                setSystemBrightness(p * 100, true)
                 self:draw()
                 self:startDrag("br")
             end
@@ -308,10 +326,9 @@ function obj:startDrag(slider)
         local p = math.max(0, math.min(1, (localX - self.padding) / tw))
         
         if self.activeSlider == "ns" then
-            setNightShiftTemp((1.0 - p) * 100)
+            setNightShiftTemp((1.0 - p) * 100, false)
         elseif self.activeSlider == "fi" then
-            _G.previousIntensity = 1.0 - p
-            run(self.filterBin .. " " .. string.format("%.2f", _G.previousIntensity))
+            setFilterIntensity(1.0 - p, false)
         elseif self.activeSlider == "br" then
             setSystemBrightness(p * 100, false)
         end
@@ -324,6 +341,10 @@ end
 function obj:stopDrag()
     if self.activeSlider == "br" and self.brightnessValue then
         setSystemBrightness(self.brightnessValue, true)
+    elseif self.activeSlider == "ns" and self.nsValue then
+        setNightShiftTemp(self.nsValue, true)
+    elseif self.activeSlider == "fi" and _G.previousIntensity then
+        setFilterIntensity(_G.previousIntensity, true)
     end
     if self.dragTap then self.dragTap:stop() self.dragTap = nil end
     self.isDragging = false
@@ -333,7 +354,7 @@ end
 function obj:draw()
     local tw = self.panelWidth - (self.padding * 2)
     
-    -- Temperature: Left (p=0.0) = Most Warm 100, Right (p=1.0) = Neutral 0 (nightlight off)
+    -- Temperature: Left (p=0.0) = Warmest 100, Right (p=1.0) = Neutral 0 (nightlight off)
     local nsRatio = math.max(0, math.min(1, (tonumber(self.nsValue) or 0) / 100))
     local nsP = 1.0 - nsRatio
 
