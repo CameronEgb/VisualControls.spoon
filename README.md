@@ -51,7 +51,7 @@ git clone https://github.com/CameronEgb/VisualControls.spoon ~/.hammerspoon/Spoo
 Add the following line to your `~/.hammerspoon/init.lua` configuration file:
 
 ```lua
-hs.spoons.loadSpoon("VisualControls"):init()
+hs.loadSpoon("VisualControls"):init()
 ```
 
 ### 3. Reload Hammerspoon
