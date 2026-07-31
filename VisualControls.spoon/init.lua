@@ -494,7 +494,7 @@ function obj:draw()
     end
 
     addSlider("Night Shift", "moon", nsP, 1)
-    addSlider("Filter Intensity", "eye", fiP, 2)
+    addSlider("Color", "eye", fiP, 2)
     addSlider("Brightness", "sun", brP, 3)
 
     for i, el in ipairs(elements) do self.canvas[i] = el end

@@ -14,7 +14,7 @@
 - **🎨 2-Tier Dark Glass Aesthetics**: Double-background panel architecture featuring blurred backdrops, crisp 1.25px borders, and soft outer drop shadows matching macOS Control Center UI design.
 - **🎛️ 3 Smooth Precision Sliders**:
   - **🌙 Night Shift**: Fine-tune warmth (Neutral `0%` on right to Warmest `50%` cap on left).
-  - **👁️ Filter Intensity**: Adjust custom display filter opacity (`0%` on right to `100%` on left).
+  - **👁️ Color**: Adjust custom display filter opacity (`0%` on right to `100%` on left).
   - **☀️ Display Brightness**: Smooth system display brightness adjustment (`100%` on right to `0%` on left).
 - **🔍 In-Track Vector Icons**: Adaptive monochrome in-track icons (crescent moon, eye, sun) with dynamic contrast tinting based on slider fill position.
 - **⚡ Fast Window Switcher**: Integrated `Option+Tab` (`Alt+Tab`) and `Option+Shift+Tab` window switcher with live window thumbnails.
