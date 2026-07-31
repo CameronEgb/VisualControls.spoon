@@ -1,0 +1,85 @@
+[
+  {
+    "Command": [],
+    "Constant": [],
+    "Deprecated": [],
+    "Field": [],
+    "Function": [],
+    "Constructor": [],
+    "Method": [
+      {
+        "def": "VisualControls:init()",
+        "desc": "Initializes the VisualControls spoon.",
+        "doc": "Initializes the VisualControls spoon, setting up the menubar icon canvas, popover card window, system synchronization, and Option+Tab window switcher.",
+        "name": "init",
+        "parameters": [],
+        "returns": [
+          "The VisualControls object"
+        ],
+        "signature": "VisualControls:init()",
+        "type": "Method"
+      },
+      {
+        "def": "VisualControls:show()",
+        "desc": "Shows the VisualControls popover panel.",
+        "doc": "Displays the macOS Control Center 2-tier dark glass popover panel beneath the menu bar lightbulb icon.",
+        "name": "show",
+        "parameters": [],
+        "returns": [],
+        "signature": "VisualControls:show()",
+        "type": "Method"
+      },
+      {
+        "def": "VisualControls:hide()",
+        "desc": "Hides the VisualControls popover panel.",
+        "doc": "Hides the popover panel and cancels mouse event tracking timers.",
+        "name": "hide",
+        "parameters": [],
+        "returns": [],
+        "signature": "VisualControls:hide()",
+        "type": "Method"
+      },
+      {
+        "def": "VisualControls:toggle()",
+        "desc": "Toggles visibility of the VisualControls popover panel.",
+        "doc": "Toggles the popover panel between visible and hidden states.",
+        "name": "toggle",
+        "parameters": [],
+        "returns": [],
+        "signature": "VisualControls:toggle()",
+        "type": "Method"
+      },
+      {
+        "def": "VisualControls:syncWithSystem()",
+        "desc": "Synchronizes slider states with system brightness and Night Shift temperature.",
+        "doc": "Queries `nightlight` and `hs.brightness` / screen brightness APIs to sync UI sliders with current system settings.",
+        "name": "syncWithSystem",
+        "parameters": [],
+        "returns": [],
+        "signature": "VisualControls:syncWithSystem()",
+        "type": "Method"
+      }
+    ],
+    "Variable": [
+      {
+        "def": "VisualControls.filterBin",
+        "desc": "Path to the filter-control binary.",
+        "doc": "Absolute file path to the display filter control binary. Default: `~/.local/bin/filter-control`.",
+        "name": "filterBin",
+        "type": "Variable"
+      },
+      {
+        "def": "VisualControls.nightlightPath",
+        "desc": "Path to the nightlight CLI binary.",
+        "doc": "Absolute path to the nightlight CLI executable. Default: `/opt/homebrew/bin/nightlight`.",
+        "name": "nightlightPath",
+        "type": "Variable"
+      }
+    ],
+    "desc": "macOS Control Center visual controls for Night Shift, Display Filter, and Brightness.",
+    "doc": "macOS menu bar visual controls tool providing a 2-tier dark glass popover panel for adjusting Night Shift, Filter Intensity, and Brightness, plus an Option+Tab window switcher.",
+    "items": [],
+    "name": "VisualControls",
+    "type": "Module"
+  }
+]
