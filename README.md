@@ -48,7 +48,7 @@ Before installing `VisualControls.spoon`, ensure you have installed the followin
 Clone `VisualControls.spoon` directly into your Hammerspoon Spoons directory:
 
 ```bash
-git clone https://github.com/cameronegbert/VisualControls.spoon ~/.hammerspoon/Spoons/VisualControls.spoon
+git clone https://github.com/CameronEgb/VisualControls.spoon ~/.hammerspoon/Spoons/VisualControls.spoon
 ```
 
 ### 2. Load in Hammerspoon

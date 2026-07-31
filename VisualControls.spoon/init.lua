@@ -2,7 +2,7 @@
 ---
 --- macOS Control Center visual controls for Night Shift, Display Filter, and Brightness.
 ---
---- Download: https://github.com/cameronegbert/VisualControls.spoon
+--- Download: https://github.com/CameronEgb/VisualControls.spoon
 
 local obj = {}
 obj.__index = obj
@@ -11,7 +11,7 @@ obj.__index = obj
 obj.name = "VisualControls"
 obj.version = "1.0.0"
 obj.author = "Cameron Egbert"
-obj.homepage = "https://github.com/cameronegbert/VisualControls.spoon"
+obj.homepage = "https://github.com/CameronEgb/VisualControls.spoon"
 obj.license = "MIT"
 
 -- Configuration (macOS Control Center 2-Tier Double-Background Card Aesthetic)
