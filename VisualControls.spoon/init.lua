@@ -1,6 +1,6 @@
 --- === VisualControls ===
 ---
---- macOS Control Center visual controls for Night Shift, Display Filter, and Brightness.
+--- macOS Control Center visual controls for Temperature, Color, and Brightness.
 ---
 --- Download: https://github.com/CameronEgb/VisualControls.spoon
 
@@ -73,6 +73,7 @@ obj.brightnessValue = 100 -- Default
 obj.isDragging = false
 obj.activeSlider = nil
 obj.dragTap = nil
+obj.clickWatcher = nil
 
 local function run(cmd, callback)
     hs.task.new("/bin/bash", function(exitCode, stdOut, stdErr)
@@ -210,6 +211,10 @@ function obj:init()
         pcall(function() self.dismissTimer:stop() end)
         self.dismissTimer = nil
     end
+    if self.clickWatcher then
+        pcall(function() self.clickWatcher:stop() end)
+        self.clickWatcher = nil
+    end
     if self.dragTap then
         pcall(function() self.dragTap:stop() end)
         self.dragTap = nil
@@ -328,11 +333,11 @@ end
 function obj:draw()
     local tw = self.panelWidth - (self.padding * 2)
     
-    -- Night Shift: Left (p=0.0) = Most Warm 100, Right (p=1.0) = Neutral 0 (nightlight off)
+    -- Temperature: Left (p=0.0) = Most Warm 100, Right (p=1.0) = Neutral 0 (nightlight off)
     local nsRatio = math.max(0, math.min(1, (tonumber(self.nsValue) or 0) / 100))
     local nsP = 1.0 - nsRatio
 
-    -- Filter Intensity: Left (p=0.0) = 1.0 Filter, Right (p=1.0) = 0.0 Filter
+    -- Color: Left (p=0.0) = 1.0 Filter, Right (p=1.0) = 0.0 Filter
     local fiRatio = math.max(0, math.min(1, tonumber(_G.previousIntensity) or 0.0))
     local fiP = 1.0 - fiRatio
 
@@ -502,23 +507,42 @@ end
 
 function obj:show()
     local frame = self.menubar:frame()
-    self.canvas:topLeft({ x = frame.x - (self.panelWidth / 2) + (frame.w / 2), y = frame.y + frame.h + 5 })
+    if frame then
+        self.canvas:topLeft({ x = frame.x - (self.panelWidth / 2) + (frame.w / 2), y = frame.y + frame.h + 5 })
+    end
     self:syncWithSystem()
     self.canvas:show()
     self.isShowing = true
-    if self.dismissTimer then self.dismissTimer:stop() end
-    self.dismissTimer = hs.timer.doEvery(0.5, function()
-        if self.isDragging then return end
+
+    if self.clickWatcher then self.clickWatcher:stop() end
+    self.clickWatcher = hs.eventtap.new({hs.eventtap.event.types.leftMouseDown}, function(event)
+        if not self.isShowing or self.isDragging then return false end
         local m = hs.mouse.absolutePosition()
         local cf = self.canvas:frame()
-        if m.x < cf.x-60 or m.x > cf.x+cf.w+60 or m.y < cf.y-60 or m.y > cf.y+cf.h+60 then self:hide() end
+        local mf = self.menubar and self.menubar:frame()
+        
+        local insideCanvas = (m.x >= cf.x and m.x <= cf.x + cf.w and m.y >= cf.y and m.y <= cf.y + cf.h)
+        local insideMenubar = (mf and m.x >= mf.x - 10 and m.x <= mf.x + mf.w + 10 and m.y >= mf.y - 5 and m.y <= mf.y + mf.h + 10)
+        
+        if not insideCanvas and not insideMenubar then
+            self:hide()
+        end
+        return false
     end)
+    self.clickWatcher:start()
 end
 
 function obj:hide()
     self:stopDrag()
+    if self.clickWatcher then
+        self.clickWatcher:stop()
+        self.clickWatcher = nil
+    end
+    if self.dismissTimer then
+        self.dismissTimer:stop()
+        self.dismissTimer = nil
+    end
     self.canvas:hide()
-    if self.dismissTimer then self.dismissTimer:stop() end
     self.isShowing = false
 end
 
