@@ -293,7 +293,7 @@ end
 
 function obj:draw()
     local tw = self.panelWidth - (self.padding * 2)
-    -- Night Shift: Right (1.0) = neutral 0, Left (0.0) = warmest capped 50
+    -- Night Shift: Left (0.0) = Most Warm 50°, Right (1.0) = Neutral 0°
     local nsP = math.max(0, math.min(1, 1.0 - ((tonumber(self.nsValue) or 0) / 50)))
     local fiP = math.max(0, math.min(1, 1.0 - (tonumber(_G.previousIntensity) or 0.0)))
     local brP = math.max(0, math.min(1, (tonumber(self.brightnessValue) or 100) / 100))

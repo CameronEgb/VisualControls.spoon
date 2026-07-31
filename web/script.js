@@ -68,9 +68,13 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Night Shift temp value (0 at right, 50 at left)
     const nsValue = Math.round((1.0 - p) * 50);
-    const warmthPercent = Math.round((1.0 - p) * 100);
-    
-    nsValueText.textContent = nsValue === 0 ? '0% (Neutral)' : `${nsValue}° Warm (${warmthPercent}%)`;
+    if (nsValue === 0) {
+      nsValueText.textContent = 'Neutral (0°)';
+    } else if (nsValue === 50) {
+      nsValueText.textContent = 'Most Warm (50°)';
+    } else {
+      nsValueText.textContent = `${nsValue}° Warm`;
+    }
     
     // Live visual color shift on wallpaper preview
     if (nightshiftOverlay) {
